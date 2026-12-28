@@ -98,6 +98,6 @@ def mentions(context):
     assert context.order in [json.loads(x).get("order") for x in log(context).splitlines()], log(context)
 
 
-@then('the log doesn\'t hold "{a}", "{b}" or "{c}"')
+@then('the log doesn\'t hold "{a}", "{b}", "{c}"')
 def silent(context, a, b, c):
     assert not [x for x in (a, b, c) if x in log(context)], log(context)

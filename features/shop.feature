@@ -50,4 +50,4 @@ Feature: Buying from the shop
       Given Anna has ordered a coat for 84.90
       When the warehouse prints the label
       Then the log mentions that order
-      And the log doesn't hold "Anna", "anna@example.com" or "Kotikatu"
+      And the log doesn't hold "Anna", "anna@example.com", "Kotikatu"
