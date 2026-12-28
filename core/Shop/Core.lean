@@ -5,6 +5,12 @@ namespace Shop
 def store (p : Nat) (d : Details) (people : List (Nat × Details)) : List (Nat × Details) :=
   (p, d) :: people.filter (·.1 ≠ p)
 
+def forget (p : Nat) (ways : List (Nat × Way)) : List (Nat × Way) :=
+  ways.filter (·.1 ≠ p)
+
+def prefer (p : Nat) (way : Way) (ways : List (Nat × Way)) : List (Nat × Way) :=
+  (p, way) :: forget p ways
+
 def deliver (n day : Nat) (orders : List Order) : List Order :=
   orders.map fun o => if o.number = n then { o with delivered := some day } else o
 
@@ -18,7 +24,12 @@ def step : Boundary.Step shape := fun w c a =>
     match orderNo n w.orders with
     | some o => if o.buyer = p then (w, .order o, []) else (w, .refused .unknown, [])
     | none => (w, .refused .unknown, [])
-  | .customer p, .myData => (w, .myData (detailsOf p w.people) (w.orders.filter (·.buyer = p)), [⟨a.day, .exported, none⟩])
+  | .customer p, .myData => (w, .myData (detailsOf p w.people) (w.orders.filter (·.buyer = p)) (wayOf p w.ways), [⟨a.day, .exported, none⟩])
+  | .customer p, .choose way =>
+    match way with
+    | some way => ({ w with ways := prefer p way w.ways }, .done, [⟨a.day, .choiceSaved, none⟩])
+    | none => (w, .refused .noSuchWay, [⟨a.day, .refused, none⟩])
+  | .customer p, .unchoose => ({ w with ways := forget p w.ways }, .done, [⟨a.day, .choiceRemoved, none⟩])
   | .warehouse, .label n =>
     match orderNo n w.orders with
     | some o =>
