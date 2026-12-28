@@ -2,115 +2,232 @@ schema: bdd-crew/example-map/1
 
 story:
   key: S-1
-  title: Keep delivery address and payment info behind the login
+  title: Keep delivery address and preferred way to pay behind the login
   narrative: |
     As a signed-in customer,
-    I want my delivery address and payment info to be saved,
-    so that they are there the next time (the goal is assumed).
+    I want my delivery address and my preferred way to pay to be saved,
+    so that they are there when I sign in again.
   owner: Kalle80 (PO)
-  business_goal: Not stated yet. Assumed - customers don't have to give the same details again.
+  business_goal: Customers find their delivery address and preferred way to pay again when they sign in.
   source: backlog
 
 session:
   date: 2026-12-28
   facilitator: facilitator
   attendees:
+    - { name: Kalle80, role: product-owner }
+    - { name: Maria, role: business in the meeting }
     - { name: facilitator, role: facilitator }
-  business_present: false
+    - { name: compliance officer, role: compliance }
+    - { name: tester, role: tester }
+    - { name: developer, role: developer }
+  business_present: true
   timebox_minutes: 30
   artefacts: []
 
 rules:
   - id: R1
-    text: A customer's saved delivery address is used for their next order
-    source: briefing-pack
-    assumed: true
+    text: A customer can choose, change and remove one preferred way to pay, which is invoice, card or MobilePay
+    source: workshop
+    assumed: false
     examples:
       - id: R1-E1
-        title: The one where Anna orders again
+        title: The one where Anna chooses invoice
         persona: Anna
         context:
-          - Anna gave her delivery address on an earlier visit
-        action: Anna signs in and orders a coat for 84.90
+          - Anna has no way to pay saved
+        action: Anna chooses invoice, then signs in again and asks for her data
         outcome:
-          - the order is placed without Anna giving her address again
-        data:
-          address: Kotikatu 1, Oulu
+          - her data shows invoice as her way to pay
         kind: positive
+      - id: R1-E2
+        title: The one where Anna changes her mind
+        persona: Anna
+        context:
+          - Anna has chosen invoice
+        action: Anna chooses MobilePay
+        outcome:
+          - MobilePay replaces invoice
+        kind: positive
+      - id: R1-E3
+        title: The one where Anna removes her choice
+        persona: Anna
+        context:
+          - Anna has chosen invoice
+        action: Anna removes her choice
+        outcome:
+          - nothing is chosen
+        kind: positive
+      - id: R1-E4
+        title: The one where there is nothing to remove
+        persona: Anna
+        context:
+          - Anna has no way to pay saved
+        action: Anna removes her choice
+        outcome:
+          - she gets the same answer as when there was a choice to remove
+          - nothing is chosen
+        kind: boundary
   - id: R2
-    text: Saved payment info is there the next time the customer signs in
+    text: Anything other than invoice, card or MobilePay is refused, and what was saved before stays
     source: workshop
-    assumed: true
+    assumed: false
     examples:
       - id: R2-E1
-        title: The one where Anna comes back
+        title: The one where a card number is sent
         persona: Anna
         context:
-          - Anna saved her payment info on an earlier visit
-        action: Anna signs in again and looks at her payment info
+          - Anna has chosen invoice
+        action: Anna sends 4111 1111 1111 1111 as her way to pay
         outcome:
-          - Anna sees the payment info she saved
-        kind: positive
+          - it is refused
+          - invoice stays
+          - the number is not kept anywhere, and it is not in the log
+        kind: negative
+      - id: R2-E2
+        title: The one where the choice is empty
+        persona: Anna
+        context:
+          - Anna has chosen invoice
+        action: Anna sends an empty choice
+        outcome:
+          - it is refused
+          - invoice stays
+        kind: boundary
   - id: R3
-    text: Only the customer sees their saved payment info
+    text: Only the customer sees their way to pay, and it is part of the data they can ask for
     source: workshop
-    assumed: true
+    assumed: false
     examples:
       - id: R3-E1
-        title: The one where the warehouse packs the parcel
+        title: The one where Anna asks for her data
+        persona: Anna
+        context:
+          - Anna has given her details, ordered a coat for 84.90 and chosen card
+        action: Anna asks for her data
+        outcome:
+          - Anna gets her details, her order and card as her way to pay
+        kind: positive
+      - id: R3-E2
+        title: The one where the warehouse prints the label
         persona: warehouse
         context:
-          - Anna has saved her payment info
+          - Anna has chosen MobilePay
           - Anna's coat is on its way
         action: the warehouse prints the label
         outcome:
           - the label shows Anna's name and address
-          - the label shows no payment info
+          - the label does not show how she prefers to pay
         kind: negative
-      - id: R3-E2
+      - id: R3-E3
         title: The one where Ben asks for his own data
         persona: Ben
         context:
-          - Anna has saved her payment info
-          - Ben is signed in as himself
+          - Anna has chosen card
+          - Ben has chosen nothing
         action: Ben asks for his data
         outcome:
-          - Ben gets nothing of Anna's payment info
+          - Ben sees that nothing is chosen
+          - Ben learns nothing about Anna's choice
         kind: negative
-  - id: R4
-    text: Saved payment info is included when the customer asks for their data
-    source: briefing-pack
-    assumed: true
-    examples:
-      - id: R4-E1
-        title: The one where Anna takes her data with her
+      - id: R3-E4
+        title: The one where Anna was a customer before the update
         persona: Anna
         context:
-          - Anna has saved her payment info
-        action: Anna asks for her data
+          - Anna gave her address and ordered a coat before the update
+        action: Anna asks for her data after the update
         outcome:
-          - Anna gets her payment info along with her details and orders
+          - her details and order are there as before
+          - nothing is chosen as her way to pay
+        kind: boundary
+  - id: R4
+    text: The log may say that a choice was saved or removed, but not which one and not whose
+    source: workshop
+    assumed: false
+    examples:
+      - id: R4-E1
+        title: The one where the log stays quiet
+        persona: Anna
+        context:
+          - Anna has no way to pay saved
+        action: Anna chooses MobilePay and then removes it
+        outcome:
+          - the log may say that a choice was saved and removed
+          - the log does not say MobilePay
+          - the log does not say that it was Anna
+        kind: positive
+  - id: R5
+    text: The way to pay and the delivery address are independent, and the address and ordering work as they do today
+    source: workshop
+    assumed: false
+    examples:
+      - id: R5-E1
+        title: The one where Ben has no address
+        persona: Ben
+        context:
+          - Ben has not given his address
+        action: Ben chooses MobilePay
+        outcome:
+          - the choice is saved
+          - his data shows MobilePay
+        kind: positive
+      - id: R5-E2
+        title: The one where Anna removes her choice and keeps her address
+        persona: Anna
+        context:
+          - Anna has given her address and chosen invoice
+        action: Anna removes her choice
+        outcome:
+          - her address stays as it was
+        kind: positive
+      - id: R5-E3
+        title: The one where Anna moves
+        persona: Anna
+        context:
+          - Anna has chosen card
+        action: Anna changes her delivery address
+        outcome:
+          - the new address is saved
+          - card is still her way to pay
+        kind: positive
+      - id: R5-E4
+        title: The one where Anna orders without a choice
+        persona: Anna
+        context:
+          - Anna has given her address on an earlier visit
+          - Anna has no way to pay saved
+        action: Anna signs in and orders a coat for 84.90
+        outcome:
+          - the order is placed to her saved address, as today
         kind: positive
 
 questions:
   - id: Q1
     text: What exactly should the shop keep as payment info?
     owner: Kalle80
-    blocking: true
-    status: open
-    answer: null
-    answered_on: null
+    blocking: false
+    status: answered
+    answer: Only the preferred way to pay, which is invoice, card or MobilePay. No numbers, names or free text.
+    answered_on: 2026-12-28
   - id: Q2
-    text: The delivery address is already saved today. Is anything about it missing?
+    text: Is anything missing from the delivery address that is saved today?
     owner: Kalle80
-    blocking: true
-    status: open
-    answer: null
-    answered_on: null
+    blocking: false
+    status: answered
+    answer: No. Leave it exactly as it is.
+    answered_on: 2026-12-28
   - id: Q3
-    text: Can a customer add, replace and remove saved payment info?
+    text: What can a customer do with the saved way to pay?
     owner: Kalle80
-    blocking: true
+    blocking: false
+    status: answered
+    answer: Choose, change and remove it.
+    answered_on: 2026-12-28
+  - id: Q4
+    text: How long does the shop keep the data of customers who never come back? To be decided for all data at once.
+    owner: Kalle80
+    blocking: false
+    affects: []
     status: open
     answer: null
     answered_on: null
@@ -122,5 +239,5 @@ split:
   children: []
 
 glossary_candidates:
-  - term: payment info
-    meaning: Not agreed yet (see Q1)
+  - term: preferred way to pay
+    meaning: The customer's saved choice of invoice, card or MobilePay. It holds no payment details and takes no payment.
