@@ -23,8 +23,8 @@ theorem log_never_tells (who : Nat) (h : List (Caller × Ask)) (w v : World) (sa
   Boundary.log_never_tells template who h w v same
 
 /-! The promises aren't empty: a shop where the policy forbids something, and one where the log could have told. -/
-example : ¬ policy.mayKnow ⟨[], [], 1⟩ (.customer 2) ⟨0, .see 1⟩ 1 := by rintro (h | ⟨_, _, h, _⟩) <;> cases h
-example : (step ⟨[(1, ⟨"Anna", "anna@example.com", "Kotikatu 1"⟩)], [⟨1, 1, 8490, 3, none⟩], 2⟩ (.customer 2) ⟨4, .see 1⟩).2.1 = .refused .unknown := by decide
-example : (step ⟨[(1, ⟨"Anna", "anna@example.com", "Kotikatu 1"⟩)], [⟨1, 1, 8490, 3, none⟩], 2⟩ (.customer 1) ⟨4, .see 1⟩).2.1 = .order ⟨1, 1, 8490, 3, none⟩ := by decide
+example : ¬ policy.mayKnow { people := [], orders := [], next := 1 } (.customer 2) ⟨0, .see 1⟩ 1 := by rintro (h | ⟨_, _, h, _⟩) <;> cases h
+example : (step { people := [(1, ⟨"Anna", "anna@example.com", "Kotikatu 1"⟩)], orders := [⟨1, 1, 8490, 3, none⟩], next := 2 } (.customer 2) ⟨4, .see 1⟩).2.1 = .refused .unknown := by decide
+example : (step { people := [(1, ⟨"Anna", "anna@example.com", "Kotikatu 1"⟩)], orders := [⟨1, 1, 8490, 3, none⟩], next := 2 } (.customer 1) ⟨4, .see 1⟩).2.1 = .order ⟨1, 1, 8490, 3, none⟩ := by decide
 
 end Shop.Gate
