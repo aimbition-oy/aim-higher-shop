@@ -11,11 +11,14 @@ from . import log, who
 from .core import Core
 from .store import Store
 
-STATUS = {"unknown": 404, "noAddress": 409, "notForYou": 403}
+STATUS = {"unknown": 404, "noAddress": 409, "notForYou": 403, "noSuchWay": 400}
+WAYS = ("invoice", "card", "mobilePay")                          # the core's words for how to pay
 FIRST_DAY = datetime.date(2026, 1, 1)
 ROUTES = [                                                      # method, path, what to ask the core
     ("PUT", r"/me", lambda n, b: {"register": {"details": {k: text(b[k]) for k in ("name", "email", "address")}}}),
     ("GET", r"/me", lambda n, b: "myData"),
+    ("PUT", r"/me/way", lambda n, b: {"choose": {"way": way(b["way"])}}),
+    ("DELETE", r"/me/way", lambda n, b: "unchoose"),
     ("POST", r"/orders", lambda n, b: {"order": {"total": amount(b["total_cents"])}}),
     ("GET", r"/orders/(\d{1,12})", lambda n, b: {"see": {"order": n}}),
     ("GET", r"/warehouse/orders/(\d{1,12})/label", lambda n, b: {"label": {"order": n}}),
@@ -35,6 +38,11 @@ def amount(x):
     return x
 
 
+def way(x):
+    """One of the three words, or None for anything else: what was sent goes no further."""
+    return x if x in WAYS else None
+
+
 class Shop:
     def __init__(self, data, secret, test_day=False):
         self.store, self.core, self.secret, self.test_day, self.lock = Store(data), Core(), secret, test_day, threading.Lock()
@@ -43,7 +51,7 @@ class Shop:
         with self.lock:
             old = self.store.load()
             new, answer, lines = self.core.step(old, caller, day, want)
-            if new != old:
+            if new != {"ways": [], **old}:
                 self.store.save(old, new)
             log.write(lines)
         return answer
@@ -89,6 +97,8 @@ def handler(shop):
                     if a == "done":
                         return 200, {"done": True}
                     (kind, value), = a.items()
+                    if kind == "myData" and value.get("way") is None:
+                        value.pop("way", None)                  # nothing chosen: the same answer as before there were ways to pay
                     return (STATUS[value["why"]], {"refused": value["why"]}) if kind == "refused" else (201 if kind == "placed" else 200, value)
             return 404, {"refused": "unknown"}
 

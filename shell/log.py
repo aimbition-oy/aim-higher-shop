@@ -2,7 +2,7 @@
 import json
 import sys
 
-WHAT = {"registered", "placed", "exported", "labelled", "delivered", "refused"}
+WHAT = {"registered", "placed", "exported", "labelled", "delivered", "refused", "choiceSaved", "choiceRemoved"}
 
 
 def write(lines, out=None):
