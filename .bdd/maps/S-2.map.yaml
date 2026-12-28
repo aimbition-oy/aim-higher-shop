@@ -1,0 +1,46 @@
+schema: bdd-crew/example-map/1
+story:
+  key: S-2
+  title: How long does the shop keep the data of customers who never come back? To be decided for all data at once.
+  narrative: 'As a signed-in customer,
+
+    I want my delivery address and my preferred way to pay to be saved,
+
+    so that they are there when I sign in again.
+
+    '
+  owner: Kalle80 (PO)
+  business_goal: Customers find their delivery address and preferred way to pay again when they sign in.
+  source: parked from S-1 Q4
+  parent: S-1
+session:
+  date: 2026-12-28
+  facilitator: facilitator
+  attendees:
+  - name: Kalle80
+    role: product-owner
+  - name: Maria
+    role: business in the meeting
+  - name: facilitator
+    role: facilitator
+  - name: compliance officer
+    role: compliance
+  - name: tester
+    role: tester
+  - name: developer
+    role: developer
+  business_present: true
+  timebox_minutes: 30
+  artefacts: []
+  note: seeded by parking S-1 Q4 on 2026-12-28
+rules: []
+questions:
+- id: Q1
+  text: How long does the shop keep the data of customers who never come back? To be decided for all data at once.
+  owner: Kalle80
+  blocking: true
+  status: open
+  answer: null
+  answered_on: null
+  affects: []
+replaces_until: []
