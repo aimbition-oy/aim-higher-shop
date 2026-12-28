@@ -71,7 +71,7 @@ Feature: Preferred way to pay
       And Ben learns nothing about Anna's choice of card
 
     # The upgrade in the test environment also compares data saved by the version before.
-    @S-1
+    @S-1 @already-true
     Scenario: Anna was a customer before the update
       Given Anna gave her address and ordered a coat before the update
       When Anna asks for her data
@@ -112,7 +112,7 @@ Feature: Preferred way to pay
       Then Anna's address is now "Rantakatu 5, Oulu"
       And Anna's data shows card as her way to pay
 
-    @S-1
+    @S-1 @already-true
     Scenario: Anna orders without a choice
       Given Anna has given her details
       And Anna has no way to pay saved
