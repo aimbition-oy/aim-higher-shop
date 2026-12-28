@@ -31,7 +31,15 @@ structure World where
   orders : List Order
   next : Nat
   ways : List (Nat × Way) := []
-  deriving DecidableEq, Repr, ToJson, FromJson
+  deriving DecidableEq, Repr, ToJson
+
+/-- A shop saved before there were ways to pay has no `ways`: nothing is chosen. -/
+instance : FromJson World where
+  fromJson? j := do
+    let ways ← match j.getObjVal? "ways" with
+      | .ok x => Lean.fromJson? (α := List (Nat × Way)) x
+      | .error _ => pure []
+    return ⟨← j.getObjValAs? (List (Nat × Details)) "people", ← j.getObjValAs? (List Order) "orders", ← j.getObjValAs? Nat "next", ways⟩
 
 inductive Caller
   | customer (number : Nat)
@@ -62,7 +70,7 @@ inductive Answer
   | done
   | placed (order : Nat)
   | order (order : Order)
-  | myData (details : Option Details) (orders : List Order) (way : Option Way)
+  | myData (details : Option Details) (orders : List Order) (way : Option Way := none)      -- `none`: nothing is chosen
   | label (name address : String)
   | refused (why : Why)
   deriving DecidableEq, Repr, ToJson, FromJson
