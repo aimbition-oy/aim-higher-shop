@@ -1,0 +1,126 @@
+schema: bdd-crew/example-map/1
+
+story:
+  key: S-1
+  title: Keep delivery address and payment info behind the login
+  narrative: |
+    As a signed-in customer,
+    I want my delivery address and payment info to be saved,
+    so that they are there the next time (the goal is assumed).
+  owner: Kalle80 (PO)
+  business_goal: Not stated yet. Assumed - customers don't have to give the same details again.
+  source: backlog
+
+session:
+  date: 2026-12-28
+  facilitator: facilitator
+  attendees:
+    - { name: facilitator, role: facilitator }
+  business_present: false
+  timebox_minutes: 30
+  artefacts: []
+
+rules:
+  - id: R1
+    text: A customer's saved delivery address is used for their next order
+    source: briefing-pack
+    assumed: true
+    examples:
+      - id: R1-E1
+        title: The one where Anna orders again
+        persona: Anna
+        context:
+          - Anna gave her delivery address on an earlier visit
+        action: Anna signs in and orders a coat for 84.90
+        outcome:
+          - the order is placed without Anna giving her address again
+        data:
+          address: Kotikatu 1, Oulu
+        kind: positive
+  - id: R2
+    text: Saved payment info is there the next time the customer signs in
+    source: workshop
+    assumed: true
+    examples:
+      - id: R2-E1
+        title: The one where Anna comes back
+        persona: Anna
+        context:
+          - Anna saved her payment info on an earlier visit
+        action: Anna signs in again and looks at her payment info
+        outcome:
+          - Anna sees the payment info she saved
+        kind: positive
+  - id: R3
+    text: Only the customer sees their saved payment info
+    source: workshop
+    assumed: true
+    examples:
+      - id: R3-E1
+        title: The one where the warehouse packs the parcel
+        persona: warehouse
+        context:
+          - Anna has saved her payment info
+          - Anna's coat is on its way
+        action: the warehouse prints the label
+        outcome:
+          - the label shows Anna's name and address
+          - the label shows no payment info
+        kind: negative
+      - id: R3-E2
+        title: The one where Ben asks for his own data
+        persona: Ben
+        context:
+          - Anna has saved her payment info
+          - Ben is signed in as himself
+        action: Ben asks for his data
+        outcome:
+          - Ben gets nothing of Anna's payment info
+        kind: negative
+  - id: R4
+    text: Saved payment info is included when the customer asks for their data
+    source: briefing-pack
+    assumed: true
+    examples:
+      - id: R4-E1
+        title: The one where Anna takes her data with her
+        persona: Anna
+        context:
+          - Anna has saved her payment info
+        action: Anna asks for her data
+        outcome:
+          - Anna gets her payment info along with her details and orders
+        kind: positive
+
+questions:
+  - id: Q1
+    text: What exactly should the shop keep as payment info?
+    owner: Kalle80
+    blocking: true
+    status: open
+    answer: null
+    answered_on: null
+  - id: Q2
+    text: The delivery address is already saved today. Is anything about it missing?
+    owner: Kalle80
+    blocking: true
+    status: open
+    answer: null
+    answered_on: null
+  - id: Q3
+    text: Can a customer add, replace and remove saved payment info?
+    owner: Kalle80
+    blocking: true
+    status: open
+    answer: null
+    answered_on: null
+
+decisions: []
+
+split:
+  proposed: false
+  children: []
+
+glossary_candidates:
+  - term: payment info
+    meaning: Not agreed yet (see Q1)
