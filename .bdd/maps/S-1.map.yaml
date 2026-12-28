@@ -228,10 +228,12 @@ questions:
     owner: Kalle80
     blocking: false
     affects: []
-    status: open
+    status: parked
     answer: null
     answered_on: null
-
+    follow_up: S-2
+    parked_by: aim-higher
+    parked_on: '2026-12-28'
 decisions: []
 
 split:
