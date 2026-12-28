@@ -1,0 +1,47 @@
+# What EU law asks of this shop, and where the shop keeps to it. checks/governance.py makes sure that every line points at something real:
+# a rule with scenarios, a contract with a proof, or a file. It's an engineering map, not legal advice.
+
+[[law]]
+article = "GDPR 5(1)(b): purpose limitation"
+means = "An address is used for the delivery it was given for, and for nothing else"
+rule = "The warehouse sees an address only while the parcel is on its way"
+contract = "no_label_after_delivery"
+
+[[law]]
+article = "GDPR 5(1)(c): data minimisation"
+means = "Orders carry a customer number, never a name. Only `Details` can hold personal text"
+contract = "contained"
+
+[[law]]
+article = "GDPR 5(1)(f) and 32: confidentiality"
+means = "Whoever the policy doesn't name learns nothing about a customer, however many requests they make"
+rule = "Only the buyer sees an order"
+contract = ["secret", "only_buyer_sees", "no_hint"]
+
+[[law]]
+article = "GDPR 15 and 20: access and portability"
+means = "A customer gets everything the shop has about them, in a format machines can read"
+rule = "You can take your data with you"
+contract = "all_my_data"
+
+[[law]]
+article = "GDPR 25: data protection by design"
+means = "A module without the five proofs of core/Boundary.lean doesn't compile"
+contract = "template"
+file = "core/Boundary.lean"
+
+[[law]]
+article = "GDPR 32: security of processing"
+means = "The log can't hold personal data, not even by mistake"
+rule = "Personal data stays out of the log"
+contract = "silent"
+
+[[law]]
+article = "GDPR 30: records of processing"
+means = "What is stored, why, and who sees it"
+file = "governance/RECORDS.md"
+
+# rules of features/ without a law behind them, or without a proof, say so here
+[[rule]]
+rule = "A parcel always has an address"
+contract = "no_order_without_address"

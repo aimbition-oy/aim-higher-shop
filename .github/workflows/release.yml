@@ -1,0 +1,24 @@
+# Every commit on trunk becomes a release that can prove where it came from: gh attestation verify core --repo aimbition-oy/aim-higher-shop
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions: { contents: read, id-token: write, attestations: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: ~/lean, key: "lean-${{ hashFiles('core/lean-toolchain', 'deploy/install-lean.sh') }}" }
+      - run: deploy/install-lean.sh >> "$GITHUB_PATH"
+      - run: make release
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-checksums: dist/SHA256SUMS }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "shop-${{ github.sha }}", path: dist, retention-days: 30 }

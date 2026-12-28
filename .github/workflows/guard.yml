@@ -1,0 +1,29 @@
+# Did people approve what this change does to scenarios, contracts and rules? `pull_request_target` runs trunk's copy of this file and of
+# checks/guard.py, so a change can't rewrite them for itself. Nothing from the change is run here, only compared.
+name: Guard
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+  merge_group:
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+jobs:
+  approved:
+    name: approved
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
+          fetch-depth: 0
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.merge_group.head_sha }}
+        run: |
+          if [ -n "$NUMBER" ]; then python3 checks/guard.py pull "$NUMBER"
+          else git fetch -q origin "$HEAD"; python3 checks/guard.py group "$BASE" "$HEAD"; fi

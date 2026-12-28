@@ -1,0 +1,55 @@
+# Runs the project's own commands. Nothing is decided here that `make` doesn't decide on your own machine.
+name: Build
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13", cache: pip }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: ~/lean, key: "lean-${{ hashFiles('core/lean-toolchain', 'deploy/install-lean.sh') }}" }
+      - run: deploy/install-lean.sh >> "$GITHUB_PATH"
+      - run: pip install --quiet --require-hashes -r requirements.txt
+      - run: make check
+      - name: What was checked
+        if: always()
+        run: |
+          { echo '```'; make -s boundaries governance proofs 2>&1; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+
+  # Only for what waits in the merge queue: newest trunk, those ahead, and this story, together. One at a time, and in order.
+  test-environment:
+    name: test environment
+    if: github.event_name == 'merge_group'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: test
+    concurrency: { group: test-environment, queue: max }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13", cache: pip }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: ~/lean, key: "lean-${{ hashFiles('core/lean-toolchain', 'deploy/install-lean.sh') }}" }
+      - run: deploy/install-lean.sh >> "$GITHUB_PATH"
+      - run: pip install --quiet --require-hashes -r requirements.txt
+      - name: The version on trunk, to upgrade from
+        env: { BASE: "${{ github.event.merge_group.base_sha }}" }
+        run: |
+          git worktree add -q "$RUNNER_TEMP/old" "$BASE"
+          make -s -C "$RUNNER_TEMP/old" release
+      - name: Deploy over it, and test everything there
+        env: { OLD_RELEASE: "${{ runner.temp }}/old/dist" }
+        run: make test-environment

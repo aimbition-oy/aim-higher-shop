@@ -1,0 +1,6 @@
+.lake/
+dist/
+__pycache__/
+.pytest_cache/
+.hypothesis/
+*.db

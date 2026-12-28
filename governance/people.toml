@@ -1,0 +1,12 @@
+# Who approves what, by GitHub name. An approval is a comment on the story's issue:  /approve FINGERPRINT
+# It counts when a person wrote it by hand (not an app or an agent), has the role, and nobody edited it afterwards.
+[people]
+Kalle80 = ["product-owner", "lead"]
+
+[needs]
+scenarios = "product-owner"
+contracts = "lead"
+rules = "lead"
+
+[approval]
+two_people = false            # true: scenarios and contracts are approved by different people. Turn it on as soon as there are two

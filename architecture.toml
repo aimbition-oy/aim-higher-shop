@@ -1,0 +1,20 @@
+# Who may do what. The core's boundaries are proved (core/Boundary.lean, core/Shop/Contracts.lean). The shell around it is checked against
+# this list by checks/boundaries.py: what isn't listed is refused.
+
+[shell]                                  # file = what it may import
+core = ["json", "os", "subprocess", "threading", "pathlib"]                # the only one that starts a program
+store = ["json", "sqlite3"]                                                 # the only one that writes to disk
+log = ["json", "sys"]                                                       # the only one that prints
+who = ["base64", "binascii", "hashlib", "hmac", "json", "os", "sys"]
+server = ["datetime", "json", "os", "re", "threading", "http.server", "shell.log", "shell.who", "shell.core", "shell.store"]
+
+[only]                                   # a call that only these files may make
+print = ["log"]
+Popen = ["core"]
+connect = ["store"]
+
+[core]                                   # nothing in the core may switch the proofs off, or run other code than what was proved
+forbidden = ["sorry", "admit", "axiom", "native_decide", "implemented_by", "extern", "export", "csimp", "unsafe", "opaque", "partial", "unsafeCast",
+             "run_cmd", "elab", "macro", "macro_rules", "syntax", "notation", "initialize", "builtin_initialize", "reduceBool", "ofReduceBool", "debug", "#eval", "IO"]
+free = ["Main.lean"]                     # the few lines that read and write JSON. The lead approves changes to them
+axioms = ["propext", "Classical.choice", "Quot.sound"]

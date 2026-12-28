@@ -1,0 +1,13 @@
+name = "shop"
+defaultTargets = ["core"]
+
+[[lean_lib]]
+name = "Boundary"
+
+[[lean_lib]]
+name = "Shop"
+globs = ["Shop.+"]
+
+[[lean_exe]]
+name = "core"
+root = "Main"
