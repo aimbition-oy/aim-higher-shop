@@ -40,7 +40,7 @@ def test_changed_details_leave_no_old_ones_behind(shop):
 
 
 @pytest.mark.parametrize("method,path,body,status", [
-    ("GET", "/nothing", None, 404), ("DELETE", "/me", None, 404), ("POST", "/orders", {"total_cents": "1"}, 400), ("POST", "/orders", [], 400),
+    ("GET", "/nothing", None, 404), ("DELETE", "/orders/1", None, 404), ("POST", "/orders", {"total_cents": "1"}, 400), ("POST", "/orders", [], 400),
     ("PUT", "/me", {"name": "A"}, 400), ("GET", "/orders/1/../2", None, 404), ("GET", "/orders/" + "9" * 13, None, 404), ("GET", "/warehouse/orders/1/label", None, 403)])
 def test_requests_that_make_no_sense(shop, method, path, body, status):
     assert shop.call("Anna", method, path, body)[0] == status

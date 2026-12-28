@@ -2,12 +2,15 @@
 PY ?= python3
 export PYTHONDONTWRITEBYTECODE = 1
 
-.PHONY: check core unit api proofs boundaries governance bugs release test-environment clean
+.PHONY: check contracts core unit api proofs boundaries governance bugs release test-environment clean
 
 check: boundaries governance proofs unit api          ## everything a change has to pass, cheapest first
 
 core:                                                 ## the proved core, as a program
 	@cd core && lake build core
+
+contracts:                                            ## do the promises make sense to Lean? Needs no code yet
+	@cd core && lake build Shop.Contracts
 
 boundaries:                                           ## the shell keeps to architecture.toml
 	@$(PY) checks/boundaries.py
