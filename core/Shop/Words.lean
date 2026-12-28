@@ -21,10 +21,16 @@ structure Order where
   delivered : Option Nat
   deriving DecidableEq, Repr, ToJson, FromJson
 
+/-- A preferred way to pay. It holds no number, name or text, and no money moves. -/
+inductive Way
+  | invoice | card | mobilePay
+  deriving DecidableEq, Repr, ToJson, FromJson
+
 structure World where
   people : List (Nat × Details)
   orders : List Order
   next : Nat
+  ways : List (Nat × Way) := []
   deriving DecidableEq, Repr, ToJson, FromJson
 
 inductive Caller
@@ -37,6 +43,8 @@ inductive Want
   | order (total : Nat)
   | see (order : Nat)
   | myData
+  | choose (way : Option Way)          -- `none`: something else was sent. What it was never reaches the core
+  | unchoose
   | label (order : Nat)
   | delivered (order : Nat)
   deriving DecidableEq, Repr, ToJson, FromJson
@@ -47,20 +55,20 @@ structure Ask where
   deriving DecidableEq, Repr, ToJson, FromJson
 
 inductive Why
-  | noAddress | unknown | notForYou
+  | noAddress | unknown | notForYou | noSuchWay
   deriving DecidableEq, Repr, ToJson, FromJson
 
 inductive Answer
   | done
   | placed (order : Nat)
   | order (order : Order)
-  | myData (details : Option Details) (orders : List Order)
+  | myData (details : Option Details) (orders : List Order) (way : Option Way)
   | label (name address : String)
   | refused (why : Why)
   deriving DecidableEq, Repr, ToJson, FromJson
 
 inductive What
-  | registered | placed | exported | labelled | delivered | refused
+  | registered | placed | exported | labelled | delivered | refused | choiceSaved | choiceRemoved
   deriving DecidableEq, Repr, ToJson, FromJson
 
 /-- A log line has no field that could hold text, or a customer. -/
@@ -77,6 +85,10 @@ abbrev shape : Boundary.Shape := ⟨World, Caller, Ask, Answer, Line, Nat⟩
 def detailsOf (p : Nat) : List (Nat × Details) → Option Details
   | [] => none
   | (q, d) :: rest => if q = p then some d else detailsOf p rest
+
+def wayOf (p : Nat) : List (Nat × Way) → Option Way
+  | [] => none
+  | (q, way) :: rest => if q = p then some way else wayOf p rest
 
 def orderNo (n : Nat) : List Order → Option Order
   | [] => none

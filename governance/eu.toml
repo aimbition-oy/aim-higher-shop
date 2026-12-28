@@ -25,6 +25,30 @@ rule = "You can take your data with you"
 contract = "all_my_data"
 
 [[law]]
+article = "GDPR 5(1)(c): data minimisation"
+means = "Of how a customer pays, only invoice, card or MobilePay is kept: no card or account number, no name, no free text"
+rule = "Anything other than invoice, card or MobilePay is refused, and what was saved before stays"
+contract = "no_other_way"
+
+[[law]]
+article = "GDPR 16 and 17: rectification and erasure"
+means = "A customer changes and removes the saved way to pay themselves"
+rule = "A customer can choose, change and remove one preferred way to pay, which is invoice, card or MobilePay"
+contract = ["choice_is_saved", "choice_is_removed"]
+
+[[law]]
+article = "GDPR 5(1)(f), 15 and 20: confidentiality and access"
+means = "The preferred way to pay is personal data: only the customer sees it, and it is in the data they ask for"
+rule = "Only the customer sees their way to pay, and it is part of the data they can ask for"
+contract = ["secret", "only_customer_sees_way", "all_my_data"]
+
+[[law]]
+article = "GDPR 32: security of processing"
+means = "The log may say that a choice was saved or removed, never which one or whose"
+rule = "The log may say that a choice was saved or removed, but not which one and not whose"
+contract = ["silent", "log_of_a_choice", "log_of_a_removal"]
+
+[[law]]
 article = "GDPR 25: data protection by design"
 means = "A module without the five proofs of core/Boundary.lean doesn't compile"
 contract = "template"
@@ -45,3 +69,7 @@ file = "governance/RECORDS.md"
 [[rule]]
 rule = "A parcel always has an address"
 contract = "no_order_without_address"
+
+[[rule]]
+rule = "The way to pay and the delivery address are independent, and the address and ordering work as they do today"
+contract = ["choice_leaves_the_rest", "address_leaves_the_choice", "ordering_ignores_the_choice"]
